@@ -25,7 +25,7 @@ command.pre_exec(|| {
 
 The server can tell whether it is a session leader: `getsid(0) == getpid()` ([platform/mod.rs#L310-L313](https://github.com/herdrdev/herdr/blob/v0.9.5/src/platform/mod.rs#L310-L313)). `ping` reports the result as `detached_server_daemon` ([api/server.rs#L70-L74](https://github.com/herdrdev/herdr/blob/v0.9.5/src/api/server.rs#L70-L74)). Chapter 01 shows that call.
 
-So closing the terminal kills the client, not the server. `herdr server stop` is the command that ends panes.
+So closing the terminal kills the client, not the server. `herdr server stop` is the command that ends the session and stops its panes ([concepts.mdx#L77-L81](https://github.com/herdrdev/herdr/blob/v0.9.5/docs/next/website/src/content/docs/concepts.mdx#L77-L81)).
 
 ## Two sockets
 
@@ -44,7 +44,7 @@ There are two kinds of client:
 
 Several clients can attach at once, each viewing its own workspace and tab ([concepts.mdx#L73](https://github.com/herdrdev/herdr/blob/v0.9.5/docs/next/website/src/content/docs/concepts.mdx#L73)).
 
-Detach is a disconnect event. The server logs `client disconnected` and removes that client ([headless.rs#L2646-L2649](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless.rs#L2646-L2649)). With no clients left, pane terminals keep their last size ([configuration.mdx#L65](https://github.com/herdrdev/herdr/blob/v0.9.5/docs/next/website/src/content/docs/configuration.mdx#L65)).
+A clean detach (`ctrl+b q`) makes the TUI send a `Detach` message ([shell_runtime.rs#L707-L709](https://github.com/herdrdev/herdr/blob/v0.9.5/src/client/shell_runtime.rs#L707-L709)). The read loop turns it into a `ClientDetach` event ([client_transport.rs#L1366-L1368](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/client_transport.rs#L1366-L1368)), and the server logs `client detached` and removes the client ([headless.rs#L2640-L2645](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless.rs#L2640-L2645)). If the terminal just closes, no `Detach` arrives. The read loop sees end of file and sends `ClientDisconnected` instead ([client_transport.rs#L1019-L1023](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/client_transport.rs#L1019-L1023)), which removes the client the same way ([headless.rs#L2646-L2649](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless.rs#L2646-L2649)). With no clients left, pane terminals keep their last size ([configuration.mdx#L65](https://github.com/herdrdev/herdr/blob/v0.9.5/docs/next/website/src/content/docs/configuration.mdx#L65)).
 
 ## What the server sends
 
@@ -68,7 +68,7 @@ The render lane is one `Option`. If a frame is already waiting, the next `try_se
 
 The writer serves control first, then ordered frames, then the render slot ([client_transport.rs#L356-L368](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/client_transport.rs#L356-L368)).
 
-The TUI client needs more than frames. Its sidebar, tabs and agent states come from a snapshot the server builds for it. On each render the server rebuilds the snapshot and compares it with the last one it sent. If anything differs it bumps a revision number ([render.rs#L626-L660](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless/render.rs#L626-L660)). It then sends up to three framed messages (an optional agent view, the agent completions and the snapshot) down the **control** lane ([render.rs#L720-L722](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless/render.rs#L720-L722)).
+The TUI client needs more than frames. The server also builds a snapshot of session state for it: workspaces (label, git branch, tokens, agent status) and tabs, among other fields ([client_shell.rs#L58-L120](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/client_shell.rs#L58-L120)). On each render the server rebuilds the snapshot and compares it with the last one it sent. If anything differs it bumps a revision number ([render.rs#L626-L660](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless/render.rs#L626-L660)). It then sends up to three framed messages (an optional agent view, the agent completions and the snapshot) down the **control** lane ([render.rs#L720-L722](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless/render.rs#L720-L722)).
 
 ## When a client stops reading (v0.9.5)
 
@@ -79,7 +79,7 @@ Put those two facts together.
 
 When a client stops reading, the writer blocks on the full socket. Every later snapshot revision is appended to the control lane and nothing removes it. Each queued snapshot is stale as soon as the next one exists, but the queue keeps all of them. That is what #6097 targets.
 
-I read this from the code. I did not instrument the queue. The lab below measures the effect from outside.
+This comes from reading the code. The queue itself was not instrumented. The lab below measures the effect from outside.
 
 ## The fix (unreleased master, not in v0.9.5)
 
@@ -95,11 +95,11 @@ state.controls_before_state = state.control.len();
 
 The comment is the ordering rule. The state still comes after every reliable control message queued before it, and `take_control` hands it out at that point ([client_transport.rs#L320-L331](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L320-L331)).
 
-**The control lane has a byte budget.** The limit is 64 MiB per client ([client_transport.rs#L49](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L49)). `reserve` refuses a frame that would pass it ([client_transport.rs#L387-L394](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L387-L394)). The writer releases the bytes as it takes frames ([client_transport.rs#L1098-L1110](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L1098-L1110)).
+**The control lane has a byte budget.** The limit is 64 MiB per client ([client_transport.rs#L49](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L49)). `reserve` refuses a frame that would pass it ([client_transport.rs#L387-L394](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L387-L394)). The writer releases a frame's bytes after its write returns ([client_transport.rs#L1098-L1110](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L1098-L1110)).
 
 **Past the budget, the client is dropped.** `disconnect_overflow` logs a warning, closes the writer and shuts the socket down ([client_transport.rs#L498-L510](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L498-L510)). The failed send marks the client broken and the server removes it ([render.rs#L724-L727](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/headless/render.rs#L724-L727)). Each client gets its own queue, so the limit is per client ([client_transport.rs#L995-L999](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L995-L999)). The fix adds a Windows named-pipe version of the socket shutdown ([windows.rs#L75-L87](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/platform/windows.rs#L75-L87)). The Unix one already existed in v0.9.5 ([unix_common.rs#L45-L48](https://github.com/herdrdev/herdr/blob/v0.9.5/src/platform/unix_common.rs#L45-L48)).
 
-Two parts of the fix do different jobs. Replacing the state keeps snapshots from piling up at all. The byte cap protects against the other reliable messages. From the code, a client that only misses snapshots should not reach the cap. The lab agrees, but I did not read a test for it, so treat it as likely rather than proven.
+Two parts of the fix do different jobs. Replacing the state keeps snapshots from piling up at all. The byte cap protects against the other reliable messages. A unit test covers the first part: it sends 250 states of 8 KiB each into a queue with a 32 KiB limit; after the first is claimed by the writer, only the newest of the rest comes out ([client_transport.rs#L1712-L1726](https://github.com/herdrdev/herdr/blob/e8d7d9705a7a2c89cef4dd42079379f05685af87/src/server/client_transport.rs#L1712-L1726)). A client that only misses snapshots therefore does not reach the cap.
 
 ## Try it
 
@@ -108,43 +108,44 @@ The lab starts its own throwaway server in a temporary home. It never touches yo
 It needs Linux and `script` from util-linux, because the TUI needs a pty.
 
 ```bash
-node labs/04-client-stall.mjs --dry-run                       # print the plan, start nothing
-node labs/04-client-stall.mjs --bin "$(command -v herdr)"     # about 20 seconds
+node labs/04-client-stall.mjs --dry-run                                  # print the plan, start nothing
+node labs/04-client-stall.mjs --bin "$(command -v herdr)"                # one run, about 25 seconds
+node labs/04-client-stall.mjs --bin "$(command -v herdr)" --repeat 3     # three fresh servers in a row
 ```
 
-Steps:
+Steps in each run:
 
 1. Attach a real TUI client in a pty. It starts the server. Create 20 workspaces.
-2. Close the pty. Check the server, the pane shell and the API.
-3. Attach a new client. Warm up with 1000 workspace renames, then do 4000 more and read the server's `VmRSS` from `/proc`.
-4. Send the client `SIGSTOP`, so it stops reading. Do 4000 more renames and read `VmRSS` again.
+2. Close the pty, the way closing a terminal window does. Check the client, the server, the pane shell and the API.
+3. Attach a new client. Warm up with 1000 workspace renames, then do 6000 more and sample the server's `VmRSS` from `/proc` every 1000.
+4. Send the client `SIGSTOP`, so it stops reading. Do 6000 more renames with the same sampling.
 5. Resume, close, kill the server, delete the temp dir.
 
-Renames are cheap API calls that change the snapshot. Each one gives the server a new revision to send.
+A rename is a cheap API call that changes the snapshot (the workspace label is in it, [client_shell.rs#L85](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/client_shell.rs#L84-L86)). Each one gives the server a new revision to send.
 
-Both runs below are recorded output ([v0.9.5](../fixtures/04-stall-v0.9.5.json), [master](../fixtures/04-stall-master.json)). The master binary is `e8d7d970` and reports itself as `0.9.5`, because the version number has not moved. Both binaries carry local UI-only patches.
+Both files below are recorded output, three runs each ([v0.9.5](../fixtures/04-stall-v0.9.5.json), [master](../fixtures/04-stall-master.json)). The master binary is `e8d7d970`. It reports itself as `0.9.5`, because the version number has not moved. Both binaries carry local UI-only patches.
 
-| After closing the client | v0.9.5 | master |
+**The split.** In all six runs the same thing happened after the pty closed: the client exited on its own, the server stayed alive, the pane shell stayed alive, and the API still listed 21 workspaces. Before that, the server was a session leader and `ping` reported `detached_server_daemon: true`.
+
+**The stalled client.** Server `VmRSS` change per 6000 renames, in kB, one value per run:
+
+| Phase | v0.9.5 | master |
 | --- | --- | --- |
-| client process alive | no | no |
-| server process alive | yes | yes |
-| pane shell alive | yes | yes |
-| workspaces via the API | 21 | 21 |
+| client reading | +1536, +1280, +768 | +384, +300, +256 |
+| client stopped | **+3456, +2688, +2944** | **+108, +128, +128** |
 
-| Server `VmRSS`, 4000 renames per row | v0.9.5 | master |
-| --- | --- | --- |
-| client reading | +640 kB | +232 kB |
-| client stopped | **+2176 kB** | **+128 kB** |
-| after the client resumes | 28800 kB, from 29616 | 27932 kB, unchanged |
+The samples taken every 1000 renames tell the same story. On v0.9.5 the stopped phase climbs at every sample, for example 28232, 28360, 29128, 29640, 30408, 30920, 31688. On master the same phase is flat after the first sample or two, for example 27432, 27432, 27432, 27432, 27560, 27560, 27560.
 
-The first table is the server/client split. The second is the fix. On v0.9.5 the server grows by a few MB while the client is stopped, and gives some back when the client resumes and the queue drains. On master it stays flat.
+This is consistent with the code reading above: on v0.9.5 each revision is queued for a client that cannot read, and on master it replaces the previous one. It is not proof of the cause. The lab sees only the size of the process.
 
 ## Gotchas
 
-- **Numbers are one run each, and they are noisy.** In earlier trial runs, with slightly different counts, v0.9.5 grew by 2 to 4 MB while stopped and master by 0 to 0.2 MB. A rerun of v0.9.5 after recording gave +1280 kB reading and +1920 kB stopped, and 2176 kB released on resume. The gap between the two phases is smaller there. What held in every run: master stayed within a few hundred kB, and v0.9.5 grew while the client was stopped and shrank after it resumed.
-- **`VmRSS` is a proxy.** It shows the process got bigger, not that the control lane is the cause. The code reading above gives the cause. The lab only shows the effect.
+- **Three runs per binary, not a benchmark.** The size of the growth moves from run to run. The pattern held in all six: master stayed within about 130 kB while stopped, and v0.9.5 grew at every sample.
+- **A reading client also grows a little on v0.9.5** in these runs, more than on master. The lab does not explain that.
+- **After the resume, memory dropped** by 1.1 to 2.3 MB in all three v0.9.5 runs, taken one second after `SIGCONT`. On master it stayed where it was. That fits a queue draining, but `VmRSS` is only a rough view of what the allocator returns.
+- **`VmRSS` is a proxy.** It shows the process got bigger, not that the control lane is the cause.
 - **`SIGSTOP` is one way to stall.** A frozen SSH link or a suspended terminal may behave differently at the socket.
 - **Growth needs state changes.** An idle session adds nothing to the queue. A busy one with many panes changing state adds snapshots faster.
 - **This is the TUI path.** Direct attach and observers use other code. An observer already had a 30 second timeout in v0.9.5.
-- **`herdr server stop` ends your agents.** Closing the terminal does not.
+- **`herdr server stop` ends your agents.** Closing the terminal does not (see the first section).
 - **Master can change.** Re-check the links after a release. If the fix ships, the `v0.9.5` links in the stall section describe old behaviour.
