@@ -141,7 +141,7 @@ The first table is the server/client split. The second is the fix. On v0.9.5 the
 
 ## Gotchas
 
-- **Numbers are one run each.** In earlier trial runs, with slightly different counts, v0.9.5 grew by 2 to 4 MB while stopped and master by 0 to 0.2 MB. The size moves between runs. The direction did not.
+- **Numbers are one run each, and they are noisy.** In earlier trial runs, with slightly different counts, v0.9.5 grew by 2 to 4 MB while stopped and master by 0 to 0.2 MB. A rerun of v0.9.5 after recording gave +1280 kB reading and +1920 kB stopped, and 2176 kB released on resume. The gap between the two phases is smaller there. What held in every run: master stayed within a few hundred kB, and v0.9.5 grew while the client was stopped and shrank after it resumed.
 - **`VmRSS` is a proxy.** It shows the process got bigger, not that the control lane is the cause. The code reading above gives the cause. The lab only shows the effect.
 - **`SIGSTOP` is one way to stall.** A frozen SSH link or a suspended terminal may behave differently at the socket.
 - **Growth needs state changes.** An idle session adds nothing to the queue. A busy one with many panes changing state adds snapshots faster.
