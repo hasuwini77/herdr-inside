@@ -31,7 +31,7 @@ So closing the terminal kills the client, not the server. `herdr server stop` is
 
 The server listens on two sockets: `herdr.sock` for the JSON API and `herdr-client.sock` for a binary client protocol ([headless.rs#L5-L6](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/headless.rs#L5-L6)). If `HERDR_SOCKET_PATH` is set, the client socket path is derived from it by inserting `-client` before `.sock` ([socket_paths.rs#L18-L20](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/socket_paths.rs#L18-L20)).
 
-Chapters 01 to 03 used the first one. The second carries frames: a 4-byte little-endian length, then a bincode payload ([wire.rs#L1646-L1647](https://github.com/herdrdev/herdr/blob/v0.9.5/src/protocol/wire.rs#L1646-L1647)). The protocol version is 22 ([wire.rs#L20](https://github.com/herdrdev/herdr/blob/v0.9.5/src/protocol/wire.rs#L20)) and a frame is capped at 2 MB ([wire.rs#L24](https://github.com/herdrdev/herdr/blob/v0.9.5/src/protocol/wire.rs#L24)).
+Chapters 01 to 03 used the first one. The second carries frames: a 4-byte little-endian length, then a bincode payload ([wire.rs#L1646-L1647](https://github.com/herdrdev/herdr/blob/v0.9.5/src/protocol/wire.rs#L1646-L1647)). The protocol version is 22 ([wire.rs#L20](https://github.com/herdrdev/herdr/blob/v0.9.5/src/protocol/wire.rs#L20)) and a frame is capped at 2 MiB ([wire.rs#L24](https://github.com/herdrdev/herdr/blob/v0.9.5/src/protocol/wire.rs#L24)).
 
 ## Attaching
 
@@ -103,7 +103,7 @@ Two parts of the fix do different jobs. Replacing the state keeps snapshots from
 
 ## Try it
 
-The lab starts its own throwaway server in a temporary home. It never touches your session. Each Herdr process runs under `env -i` with `HOME`, `XDG_RUNTIME_DIR`, `HERDR_CONFIG_PATH` and `HERDR_SOCKET_PATH` pinned to that directory. Before each call that changes state it checks that the socket is inside the temp dir and that the server's own environment carries that socket path. It ends the server with `kill <pid>` and never runs `herdr server stop`.
+The lab starts its own throwaway server in a temporary home. It never touches your session. Each Herdr process runs under `env -i` with `HOME`, `XDG_RUNTIME_DIR`, `HERDR_CONFIG_PATH` and `HERDR_SOCKET_PATH` pinned to that directory. Before each call that changes state it checks that the socket is inside the temp dir and that the server's own environment carries that socket path. It ends the server with `kill <pid>` and never runs `herdr server stop`. At the end it kills any process that still carries that socket path.
 
 It needs Linux and `script` from util-linux, because the TUI needs a pty.
 
@@ -121,7 +121,7 @@ Steps in each run:
 4. Send the client `SIGSTOP`, so it stops reading. Do 6000 more renames with the same sampling.
 5. Resume, close, kill the server, delete the temp dir.
 
-A rename is a cheap API call that changes the snapshot (the workspace label is in it, [client_shell.rs#L85](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/client_shell.rs#L84-L86)). Each one gives the server a new revision to send.
+A rename is a cheap API call that changes the snapshot (the workspace label is in it, [client_shell.rs#L84-L86](https://github.com/herdrdev/herdr/blob/v0.9.5/src/server/client_shell.rs#L84-L86)). Each one gives the server a new revision to send.
 
 Both files below are recorded output, three runs each ([v0.9.5](../fixtures/04-stall-v0.9.5.json), [master](../fixtures/04-stall-master.json)). The master binary is `e8d7d970`. It reports itself as `0.9.5`, because the version number has not moved. Both binaries carry local UI-only patches.
 
@@ -131,18 +131,18 @@ Both files below are recorded output, three runs each ([v0.9.5](../fixtures/04-s
 
 | Phase | v0.9.5 | master |
 | --- | --- | --- |
-| client reading | +1536, +1280, +768 | +384, +300, +256 |
-| client stopped | **+3456, +2688, +2944** | **+108, +128, +128** |
+| client reading | +716, +1336, +708 | +284, +128, +128 |
+| client stopped | **+2944, +8064, +3072** | **+128, +0, +128** |
 
-The samples taken every 1000 renames tell the same story. On v0.9.5 the stopped phase climbs at every sample, for example 28232, 28360, 29128, 29640, 30408, 30920, 31688. On master the same phase is flat after the first sample or two, for example 27432, 27432, 27432, 27432, 27560, 27560, 27560.
+The samples taken every 1000 renames tell the same story. On v0.9.5 the stopped phase climbs at every sample, for example 27728, 27984, 28624, 29008, 29776, 30288, 30672. On master the seven samples of that phase span at most 128 kB, for example 27292, 27420, 27420, 27420, 27420, 27420, 27420.
 
 This is consistent with the code reading above: on v0.9.5 each revision is queued for a client that cannot read, and on master it replaces the previous one. It is not proof of the cause. The lab sees only the size of the process.
 
 ## Gotchas
 
-- **Three runs per binary, not a benchmark.** The size of the growth moves from run to run. The pattern held in all six: master stayed within about 130 kB while stopped, and v0.9.5 grew at every sample.
+- **Three runs per binary, not a benchmark.** The size of the growth moves from run to run: 2.9 to 8.1 MB on v0.9.5 while stopped. The pattern held in all six: master stayed within 128 kB while stopped, and v0.9.5 grew at every sample.
 - **A reading client also grows a little on v0.9.5** in these runs, more than on master. The lab does not explain that.
-- **After the resume, memory dropped** by 1.1 to 2.3 MB in all three v0.9.5 runs, taken one second after `SIGCONT`. On master it stayed where it was. That fits a queue draining, but `VmRSS` is only a rough view of what the allocator returns.
+- **After the resume, memory dropped** by 0.9 to 3.4 MB in all three v0.9.5 runs, taken one second after `SIGCONT`. On master it dropped by 0, 0 and 380 kB. The larger drop on v0.9.5 fits a queue draining, but master also moved once, and `VmRSS` is only a rough view of what the allocator returns.
 - **`VmRSS` is a proxy.** It shows the process got bigger, not that the control lane is the cause.
 - **`SIGSTOP` is one way to stall.** A frozen SSH link or a suspended terminal may behave differently at the socket.
 - **Growth needs state changes.** An idle session adds nothing to the queue. A busy one with many panes changing state adds snapshots faster.
