@@ -1,0 +1,182 @@
+{
+  "_note": "Recorded output of labs/04-client-stall.mjs. Real runs against throwaway servers in temp homes.",
+  "label": "master e8d7d970",
+  "binary": "herdr-master-e8d7d970-local",
+  "reported_version": "0.9.5",
+  "runs": [
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 90306,
+          "server_is_session_leader": true,
+          "client_pid": 90304,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 90319
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 5307,
+          "rss_start_kb": 27008,
+          "rss_end_kb": 27292,
+          "rss_delta_kb": 284,
+          "rss_samples_kb": [
+            27008,
+            26528,
+            27040,
+            26980,
+            26876,
+            27252,
+            27292
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 5835,
+          "rss_start_kb": 27292,
+          "rss_end_kb": 27420,
+          "rss_delta_kb": 128,
+          "rss_samples_kb": [
+            27292,
+            27420,
+            27420,
+            27420,
+            27420,
+            27420,
+            27420
+          ]
+        },
+        "after_resume_rss_kb": 27040
+      }
+    },
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 5715,
+          "server_is_session_leader": true,
+          "client_pid": 5713,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 5728
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 3864,
+          "rss_start_kb": 26824,
+          "rss_end_kb": 26952,
+          "rss_delta_kb": 128,
+          "rss_samples_kb": [
+            26824,
+            26824,
+            26952,
+            26952,
+            26952,
+            26952,
+            26952
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 4013,
+          "rss_start_kb": 26952,
+          "rss_end_kb": 26952,
+          "rss_delta_kb": 0,
+          "rss_samples_kb": [
+            26952,
+            26952,
+            26952,
+            26952,
+            26952,
+            26952,
+            26952
+          ]
+        },
+        "after_resume_rss_kb": 26952
+      }
+    },
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 20123,
+          "server_is_session_leader": true,
+          "client_pid": 20121,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 20136
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 3796,
+          "rss_start_kb": 27048,
+          "rss_end_kb": 27176,
+          "rss_delta_kb": 128,
+          "rss_samples_kb": [
+            27048,
+            27176,
+            27176,
+            27176,
+            27176,
+            27176,
+            27176
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 4149,
+          "rss_start_kb": 27176,
+          "rss_end_kb": 27304,
+          "rss_delta_kb": 128,
+          "rss_samples_kb": [
+            27176,
+            27304,
+            27304,
+            27304,
+            27304,
+            27304,
+            27304
+          ]
+        },
+        "after_resume_rss_kb": 27304
+      }
+    }
+  ]
+}
