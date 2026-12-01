@@ -1,0 +1,43 @@
+{
+  "_note": "Recorded output of labs/04-client-stall.mjs. Real run against a throwaway server in a temp home.",
+  "label": "master e8d7d970",
+  "binary": "herdr",
+  "reported_version": "0.9.5",
+  "split": {
+    "before_client_closed": {
+      "server_pid": 51941,
+      "server_is_session_leader": true,
+      "client_pid": 51939,
+      "version": "0.9.5",
+      "detached_server_daemon": true,
+      "workspaces": 21,
+      "pane_shell_pid": 52021
+    },
+    "after_client_closed": {
+      "client_alive": false,
+      "server_alive": true,
+      "ping_type": "pong",
+      "workspaces": 21,
+      "pane_shell_alive": true
+    }
+  },
+  "memory": {
+    "client_reading": {
+      "renames": 4000,
+      "errors": 0,
+      "ms": 3528,
+      "rss_start_kb": 27572,
+      "rss_end_kb": 27804,
+      "rss_delta_kb": 232
+    },
+    "client_stopped": {
+      "renames": 4000,
+      "errors": 0,
+      "ms": 3269,
+      "rss_start_kb": 27804,
+      "rss_end_kb": 27932,
+      "rss_delta_kb": 128
+    },
+    "after_resume_rss_kb": 27932
+  }
+}
