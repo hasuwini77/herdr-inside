@@ -1,43 +1,182 @@
 {
-  "_note": "Recorded output of labs/04-client-stall.mjs. Real run against a throwaway server in a temp home.",
+  "_note": "Recorded output of labs/04-client-stall.mjs. Real runs against throwaway servers in temp homes.",
   "label": "v0.9.5 (2ecf19a)",
   "binary": "herdr-0.9.5-local",
   "reported_version": "0.9.5",
-  "split": {
-    "before_client_closed": {
-      "server_pid": 40225,
-      "server_is_session_leader": true,
-      "client_pid": 40223,
-      "version": "0.9.5",
-      "detached_server_daemon": true,
-      "workspaces": 21,
-      "pane_shell_pid": 40294
+  "runs": [
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 52423,
+          "server_is_session_leader": true,
+          "client_pid": 52421,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 52496
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 6467,
+          "rss_start_kb": 26696,
+          "rss_end_kb": 28232,
+          "rss_delta_kb": 1536,
+          "rss_samples_kb": [
+            26696,
+            26824,
+            27336,
+            27464,
+            27464,
+            27848,
+            28232
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 5998,
+          "rss_start_kb": 28232,
+          "rss_end_kb": 31688,
+          "rss_delta_kb": 3456,
+          "rss_samples_kb": [
+            28232,
+            28360,
+            29128,
+            29640,
+            30408,
+            30920,
+            31688
+          ]
+        },
+        "after_resume_rss_kb": 30572
+      }
     },
-    "after_client_closed": {
-      "client_alive": false,
-      "server_alive": true,
-      "ping_type": "pong",
-      "workspaces": 21,
-      "pane_shell_alive": true
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 68498,
+          "server_is_session_leader": true,
+          "client_pid": 68491,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 68604
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 5164,
+          "rss_start_kb": 26548,
+          "rss_end_kb": 27828,
+          "rss_delta_kb": 1280,
+          "rss_samples_kb": [
+            26548,
+            27060,
+            27316,
+            27316,
+            27316,
+            27572,
+            27828
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 4275,
+          "rss_start_kb": 27828,
+          "rss_end_kb": 30516,
+          "rss_delta_kb": 2688,
+          "rss_samples_kb": [
+            27828,
+            28212,
+            28852,
+            29364,
+            29876,
+            30260,
+            30516
+          ]
+        },
+        "after_resume_rss_kb": 28196
+      }
+    },
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 83127,
+          "server_is_session_leader": true,
+          "client_pid": 83125,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 83164
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 4637,
+          "rss_start_kb": 27592,
+          "rss_end_kb": 28360,
+          "rss_delta_kb": 768,
+          "rss_samples_kb": [
+            27592,
+            27720,
+            28232,
+            28360,
+            28360,
+            28360,
+            28360
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 4143,
+          "rss_start_kb": 28360,
+          "rss_end_kb": 31304,
+          "rss_delta_kb": 2944,
+          "rss_samples_kb": [
+            28360,
+            28872,
+            29128,
+            30024,
+            30536,
+            31048,
+            31304
+          ]
+        },
+        "after_resume_rss_kb": 29780
+      }
     }
-  },
-  "memory": {
-    "client_reading": {
-      "renames": 4000,
-      "errors": 0,
-      "ms": 2929,
-      "rss_start_kb": 26800,
-      "rss_end_kb": 27440,
-      "rss_delta_kb": 640
-    },
-    "client_stopped": {
-      "renames": 4000,
-      "errors": 0,
-      "ms": 3593,
-      "rss_start_kb": 27440,
-      "rss_end_kb": 29616,
-      "rss_delta_kb": 2176
-    },
-    "after_resume_rss_kb": 28800
-  }
+  ]
 }
