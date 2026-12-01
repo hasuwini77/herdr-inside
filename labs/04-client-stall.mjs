@@ -29,7 +29,8 @@
 //     inside the temp dir and that the server pid carries that same
 //     HERDR_SOCKET_PATH in /proc/<pid>/environ;
 //   - every signal sent to a raw pid passes the same environ check first;
-//   - it never runs `herdr server stop`; it ends its own server with kill <pid>.
+//   - it never runs `herdr server stop`; it ends its own server with kill <pid>;
+//   - at the end it kills any process that still carries that socket path.
 
 import net from "node:net";
 import fs from "node:fs";
@@ -183,6 +184,7 @@ async function oneRun() {
   // SIGKILL is only a fallback, and the result says whether it was needed.
   async function closeClient(entry) {
     signalOurs(entry.pid, "SIGCONT"); // a stopped process cannot act on SIGHUP
+    try { entry.pty.kill("SIGCONT"); } catch {} // `script` stops itself when its child is stopped
     try { entry.pty.kill("SIGTERM"); } catch {} // ends `script`, which closes the pty
     for (let i = 0; i < 30; i++) {
       if (!alive(entry.pid)) break;
@@ -244,6 +246,13 @@ async function oneRun() {
       process.kill(serverPid, "SIGTERM");
     } catch {}
     for (let i = 0; i < 30 && serverPid && alive(serverPid); i++) await sleep(100);
+    // Last sweep: end any process that still carries this run's socket path.
+    for (const name of fs.readdirSync("/proc")) {
+      const pid = Number(name);
+      if (pid && pid !== process.pid && isOurs(pid)) {
+        try { process.kill(pid, "SIGKILL"); } catch {}
+      }
+    }
     fs.rmSync(state, { recursive: true, force: true });
   };
   activeRun = { cleanup };
@@ -306,6 +315,7 @@ async function oneRun() {
     say(`client stopped : ${stopped.renames} renames, VmRSS ${stopped.rss_start_kb} -> ${stopped.rss_end_kb} kB (${stopped.rss_delta_kb >= 0 ? "+" : ""}${stopped.rss_delta_kb})`);
 
     signalOurs(second.pid, "SIGCONT");
+    try { second.pty.kill("SIGCONT"); } catch {} // wake `script` too, so the pty drains again
     await sleep(1000);
     const afterResume = rssKb(serverPid);
     say(`client resumed : VmRSS ${afterResume} kB`);

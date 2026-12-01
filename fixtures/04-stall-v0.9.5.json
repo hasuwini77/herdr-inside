@@ -7,13 +7,13 @@
     {
       "split": {
         "before_client_closed": {
-          "server_pid": 52423,
+          "server_pid": 41947,
           "server_is_session_leader": true,
-          "client_pid": 52421,
+          "client_pid": 41945,
           "version": "0.9.5",
           "detached_server_daemon": true,
           "workspaces": 21,
-          "pane_shell_pid": 52496
+          "pane_shell_pid": 41960
         },
         "after_client_closed": {
           "client_close": "exited_when_pty_closed",
@@ -28,154 +28,154 @@
         "client_reading": {
           "renames": 6000,
           "errors": 0,
-          "ms": 6467,
-          "rss_start_kb": 26696,
-          "rss_end_kb": 28232,
-          "rss_delta_kb": 1536,
+          "ms": 9244,
+          "rss_start_kb": 27012,
+          "rss_end_kb": 27728,
+          "rss_delta_kb": 716,
           "rss_samples_kb": [
-            26696,
-            26824,
-            27336,
-            27464,
-            27464,
-            27848,
-            28232
-          ]
-        },
-        "client_stopped": {
-          "renames": 6000,
-          "errors": 0,
-          "ms": 5998,
-          "rss_start_kb": 28232,
-          "rss_end_kb": 31688,
-          "rss_delta_kb": 3456,
-          "rss_samples_kb": [
-            28232,
-            28360,
-            29128,
-            29640,
-            30408,
-            30920,
-            31688
-          ]
-        },
-        "after_resume_rss_kb": 30572
-      }
-    },
-    {
-      "split": {
-        "before_client_closed": {
-          "server_pid": 68498,
-          "server_is_session_leader": true,
-          "client_pid": 68491,
-          "version": "0.9.5",
-          "detached_server_daemon": true,
-          "workspaces": 21,
-          "pane_shell_pid": 68604
-        },
-        "after_client_closed": {
-          "client_close": "exited_when_pty_closed",
-          "client_alive": false,
-          "server_alive": true,
-          "ping_type": "pong",
-          "workspaces": 21,
-          "pane_shell_alive": true
-        }
-      },
-      "memory": {
-        "client_reading": {
-          "renames": 6000,
-          "errors": 0,
-          "ms": 5164,
-          "rss_start_kb": 26548,
-          "rss_end_kb": 27828,
-          "rss_delta_kb": 1280,
-          "rss_samples_kb": [
-            26548,
-            27060,
-            27316,
-            27316,
-            27316,
+            27012,
+            27396,
+            27396,
             27572,
-            27828
+            27644,
+            27732,
+            27728
           ]
         },
         "client_stopped": {
           "renames": 6000,
           "errors": 0,
-          "ms": 4275,
-          "rss_start_kb": 27828,
-          "rss_end_kb": 30516,
-          "rss_delta_kb": 2688,
-          "rss_samples_kb": [
-            27828,
-            28212,
-            28852,
-            29364,
-            29876,
-            30260,
-            30516
-          ]
-        },
-        "after_resume_rss_kb": 28196
-      }
-    },
-    {
-      "split": {
-        "before_client_closed": {
-          "server_pid": 83127,
-          "server_is_session_leader": true,
-          "client_pid": 83125,
-          "version": "0.9.5",
-          "detached_server_daemon": true,
-          "workspaces": 21,
-          "pane_shell_pid": 83164
-        },
-        "after_client_closed": {
-          "client_close": "exited_when_pty_closed",
-          "client_alive": false,
-          "server_alive": true,
-          "ping_type": "pong",
-          "workspaces": 21,
-          "pane_shell_alive": true
-        }
-      },
-      "memory": {
-        "client_reading": {
-          "renames": 6000,
-          "errors": 0,
-          "ms": 4637,
-          "rss_start_kb": 27592,
-          "rss_end_kb": 28360,
-          "rss_delta_kb": 768,
-          "rss_samples_kb": [
-            27592,
-            27720,
-            28232,
-            28360,
-            28360,
-            28360,
-            28360
-          ]
-        },
-        "client_stopped": {
-          "renames": 6000,
-          "errors": 0,
-          "ms": 4143,
-          "rss_start_kb": 28360,
-          "rss_end_kb": 31304,
+          "ms": 5434,
+          "rss_start_kb": 27728,
+          "rss_end_kb": 30672,
           "rss_delta_kb": 2944,
           "rss_samples_kb": [
-            28360,
-            28872,
-            29128,
-            30024,
-            30536,
-            31048,
-            31304
+            27728,
+            27984,
+            28624,
+            29008,
+            29776,
+            30288,
+            30672
           ]
         },
-        "after_resume_rss_kb": 29780
+        "after_resume_rss_kb": 29728
+      }
+    },
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 58234,
+          "server_is_session_leader": true,
+          "client_pid": 58232,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 58241
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 5255,
+          "rss_start_kb": 27376,
+          "rss_end_kb": 28712,
+          "rss_delta_kb": 1336,
+          "rss_samples_kb": [
+            27376,
+            27948,
+            28096,
+            28264,
+            28584,
+            28712,
+            28712
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 14319,
+          "rss_start_kb": 28712,
+          "rss_end_kb": 36776,
+          "rss_delta_kb": 8064,
+          "rss_samples_kb": [
+            28712,
+            30504,
+            32296,
+            33704,
+            34856,
+            35624,
+            36776
+          ]
+        },
+        "after_resume_rss_kb": 33356
+      }
+    },
+    {
+      "split": {
+        "before_client_closed": {
+          "server_pid": 74284,
+          "server_is_session_leader": true,
+          "client_pid": 74282,
+          "version": "0.9.5",
+          "detached_server_daemon": true,
+          "workspaces": 21,
+          "pane_shell_pid": 74297
+        },
+        "after_client_closed": {
+          "client_close": "exited_when_pty_closed",
+          "client_alive": false,
+          "server_alive": true,
+          "ping_type": "pong",
+          "workspaces": 21,
+          "pane_shell_alive": true
+        }
+      },
+      "memory": {
+        "client_reading": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 10570,
+          "rss_start_kb": 27456,
+          "rss_end_kb": 28164,
+          "rss_delta_kb": 708,
+          "rss_samples_kb": [
+            27456,
+            27644,
+            27948,
+            27884,
+            28148,
+            27792,
+            28164
+          ]
+        },
+        "client_stopped": {
+          "renames": 6000,
+          "errors": 0,
+          "ms": 4305,
+          "rss_start_kb": 28164,
+          "rss_end_kb": 31236,
+          "rss_delta_kb": 3072,
+          "rss_samples_kb": [
+            28164,
+            28676,
+            29188,
+            29572,
+            30340,
+            30852,
+            31236
+          ]
+        },
+        "after_resume_rss_kb": 29192
       }
     }
   ]
