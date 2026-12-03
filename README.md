@@ -15,6 +15,8 @@ Unofficial. Not affiliated with the Herdr maintainers. Pinned to **Herdr v0.9.5*
 
 New chapters land as pull requests. The [changelog notes](whats-new/) track each release.
 
+Short on time? [Many agents, one keyboard](tips/many-agents.md) is 17 habits from the official docs, each linked to its line.
+
 ## Run the labs
 
 Labs need Node 20+ and a running Herdr. They have no dependencies. Run them from a pane inside Herdr, so `HERDR_SOCKET_PATH` is set.
